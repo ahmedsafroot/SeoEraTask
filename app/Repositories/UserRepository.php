@@ -18,7 +18,7 @@ class UserRepository implements UserRepositoryInterface
             'username' => $data['username'],
             'email' => $data['email'],
             'mobile_number' => $data['mobile_number'],
-            'name' => $data['name'],
+            'name' => $data['name']??$data['username'],
             'password' => Hash::make($data['password']),
         ]);
     }
@@ -35,7 +35,7 @@ class UserRepository implements UserRepositoryInterface
             'username' => $data['username'],
             'email' => $data['email'],
             'mobile_number' => $data['mobile_number'],
-            'name' => $data['name'],
+            'name' => $data['name']??$data['username'],
         ];
         if (!empty($data['password'])) {
             $updateData['password'] = Hash::make($data['password']);
@@ -47,4 +47,5 @@ class UserRepository implements UserRepositoryInterface
     {
         return User::findOrFail($id)->delete();
     }
+
 }

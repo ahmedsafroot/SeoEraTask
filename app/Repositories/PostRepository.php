@@ -3,6 +3,7 @@
 namespace App\Repositories;
 
 use App\Models\Post;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class PostRepository implements PostRepositoryInterface
 {
@@ -29,5 +30,24 @@ class PostRepository implements PostRepositoryInterface
     public function delete($id): bool
     {
         return Post::findOrFail($id)->delete();
+    }
+    public function getUserPosts(int $userId, int $perPage = 10): LengthAwarePaginator
+    {
+        return Post::where('user_id', $userId)
+            ->orderBy('created_at', 'desc')
+            ->paginate($perPage);
+    }
+
+    public function getOthersPosts(int $userId, int $perPage = 10): LengthAwarePaginator
+    {
+        return Post::where('user_id', '!=', $userId)
+            ->select('id', 'title', 'description', 'created_at')
+            ->orderBy('created_at', 'desc')
+            ->paginate($perPage);
+    }
+
+    public function paginate(int $perPage): LengthAwarePaginator
+    {
+        return Post::orderBy('created_at', 'desc')->paginate($perPage);
     }
 }
