@@ -15,7 +15,7 @@ class PostStoreRequest extends FormRequest
     {
         return [
             'title' => 'required|string|max:255',
-            'description' => 'required|string',
+            'description' => 'required|string|max:2048',
             'contact_mobile_number' => [
                 'required',
                 'string',

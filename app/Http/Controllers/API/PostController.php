@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\API;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\PostStoreRequest;
 use App\Http\Resources\PostResource;
 use App\Repositories\PostRepositoryInterface;
 use Illuminate\Http\JsonResponse;
@@ -28,5 +29,12 @@ class PostController extends Controller
     {
         $posts = $this->postRepository->getOthersPosts(auth()->id(), $request->query('per_page', 10));
         return $this->respondWithResourceCollection(PostResource::collection($posts));
+    }
+    public function store(PostStoreRequest $request) : JsonResponse
+    {
+        $data = $request->validated();
+        $data['user_id'] = auth()->id();
+        $post=$this->postRepository->create($data);
+        return $this->respondWithResource(new PostResource($post));
     }
 }
