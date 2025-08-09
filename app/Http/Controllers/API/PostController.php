@@ -35,6 +35,6 @@ class PostController extends Controller
         $data = $request->validated();
         $data['user_id'] = auth()->id();
         $post=$this->postRepository->create($data);
-        return $this->respondWithResource(new PostResource($post));
+        return $this->respondWithResource(new PostResource($post), 'Post created successfully',201);
     }
 }

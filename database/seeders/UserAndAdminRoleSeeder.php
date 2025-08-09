@@ -14,12 +14,12 @@ class UserAndAdminRoleSeeder extends Seeder
     {
         // Create or update admin user
         $admin = User::updateOrCreate(
-            ['email' => env('Admin_Email','admin@example.com')],
+            ['email' => env('Admin_Email','admin@admin.com')],
             [
                 'name' => 'Admin User',
                 'username' => 'admin',
                 'mobile_number' => '01012345678', // Valid Egyptian mobile number
-                'password' => Hash::make(env('Admin_Password','admin123')),
+                'password' => Hash::make(env('Admin_Password','admin@1234')),
             ]
         );
 
