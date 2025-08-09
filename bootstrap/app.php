@@ -1,9 +1,13 @@
 <?php
 
 use App\Http\Middleware\ForceJsonResponse;
+use App\Http\Traits\ApiResponseTrait;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Validation\ValidationException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -18,5 +22,28 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
+
+        $exceptions->render(function (ValidationException $e, $request) : JsonResponse|null {
+            if ($request->expectsJson()) {
+                return response()->json([
+                   'status'=>false,
+                   'message'=>$e->getMessage(),
+                   'data'=>null,
+                   'errors'=>$e->errors(),
+                   'error_code'=>1
+                ],422);
+            }
+            return null;
+        });
+        $exceptions->render(function (QueryException $e,  $request) : JsonResponse|null {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'status'=>false,
+                    'message'=>'something happened wrong',
+                    'data'=>null,
+                    'error_code'=>2
+                ],400);
+            }
+            return null;
+        });
     })->create();

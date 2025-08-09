@@ -21,7 +21,7 @@ trait ApiResponseTrait
     protected function apiResponse(array $data = [], int $statusCode = 200, array $headers = []): JsonResponse
     {
         $responseStructure = [
-            'success' => $data['success'] ?? true,
+            'status' => $data['status'] ?? true,
             'message' => $data['message'] ?? null,
             'data' => $data['data'] ?? null,
         ];
@@ -42,7 +42,7 @@ trait ApiResponseTrait
             $statusCode = $statusCode === 200 ? 500 : $statusCode;
         }
 
-        if ($data['success'] === false && !isset($data['error_code'])) {
+        if ($data['status'] === false && !isset($data['error_code'])) {
             $responseStructure['error_code'] = 1;
         } elseif (isset($data['error_code'])) {
             $responseStructure['error_code'] = $data['error_code'];
@@ -63,7 +63,7 @@ trait ApiResponseTrait
     protected function respondWithResource(JsonResource $resource, ?string $message = null, int $statusCode = 200, array $headers = []): JsonResponse
     {
         return $this->apiResponse([
-            'success' => true,
+            'status' => true,
             'data' => $resource,
             'message' => $message,
         ], $statusCode, $headers);
@@ -81,7 +81,7 @@ trait ApiResponseTrait
     protected function respondWithResourceCollection(ResourceCollection $resourceCollection, ?string $message = null, int $statusCode = 200, array $headers = []): JsonResponse
     {
         return $this->apiResponse([
-            'success' => true,
+            'status' => true,
             'data' => $resourceCollection->response()->getData(),
             'message' => $message,
         ], $statusCode, $headers);
@@ -95,7 +95,7 @@ trait ApiResponseTrait
      */
     protected function respondSuccess(string $message = ''): JsonResponse
     {
-        return $this->apiResponse(['success' => true, 'message' => $message]);
+        return $this->apiResponse(['status' => true, 'message' => $message]);
     }
 
     /**
@@ -117,7 +117,7 @@ trait ApiResponseTrait
      */
     protected function respondNoContent(string $message = 'No Content Found'): JsonResponse
     {
-        return $this->apiResponse(['success' => false, 'message' => $message], 200);
+        return $this->apiResponse(['status' => false, 'message' => $message], 200);
     }
 
     /**
@@ -174,9 +174,9 @@ trait ApiResponseTrait
     protected function respondValidationErrors(ValidationException $exception): JsonResponse
     {
         return $this->apiResponse([
-            'success' => false,
+            'status' => false,
             'message' => $exception->getMessage(),
-            'errors' => $exception->errors(),
+            'errors' => $exception->errors()
         ], 422);
     }
 
@@ -192,7 +192,7 @@ trait ApiResponseTrait
     protected function respondError(string $message, int $statusCode = 400, ?Exception $exception = null, int $error_code = 1): JsonResponse
     {
         return $this->apiResponse([
-            'success' => false,
+            'status' => false,
             'message' => $message,
             'exception' => $exception,
             'error_code' => $error_code,
